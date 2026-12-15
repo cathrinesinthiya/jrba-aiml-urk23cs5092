@@ -40,3 +40,12 @@ def test_encode_labels_ignores_case_and_spaces():
 def test_encode_labels_unknown_raises():
     with pytest.raises(KeyError):
         ml_utils.encode_labels(["maybe"])
+
+def test_scaler_fits_on_training_rows_only():
+    X = [[float(i), float(i * i)] for i in range(40)]
+    y = [0] * 28 + [1] * 12
+    a, b, c, d, s = ml_utils.split_and_scale(X, y)
+    assert len(a) == 30
+    assert len(b) == 10
+    assert sum(d) == 3
+    assert abs(a.mean(axis=0)).max() < 1e-6
