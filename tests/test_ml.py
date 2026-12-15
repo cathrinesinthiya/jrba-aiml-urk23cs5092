@@ -82,7 +82,7 @@ def test_clean_customers_does_not_change_input():
 
 
 def test_prep_main_prints_summary(capsys):
-    assert prep.main() == 0
+    assert prep.main(["data/customers.csv"]) == 0
     out = capsys.readouterr().out
     assert "Raw rows: 621" in out
     assert "Clean rows: 600" in out
