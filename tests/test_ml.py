@@ -49,3 +49,7 @@ def test_scaler_fits_on_training_rows_only():
     assert len(b) == 10
     assert sum(d) == 3
     assert abs(a.mean(axis=0)).max() < 1e-6
+
+def test_threshold_custom_value():
+    assert ml_utils.apply_threshold([0.2, 0.5, 0.71]) == [0, 1, 1]
+    assert ml_utils.apply_threshold([0.3, 0.29], 0.3) == [1, 0]
