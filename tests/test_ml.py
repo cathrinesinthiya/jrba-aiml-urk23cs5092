@@ -69,3 +69,47 @@ def test_f1_harmonic_mean():
     assert ml_utils.f1(1.0, 0.5) == 0.667
     assert ml_utils.f1(0.667, 0.5) == 0.572
     assert ml_utils.f1(0, 0) == 0.0
+def test_churn_rate_by_payment_mode(customers):
+    rates = prep.churn_rate_by(customers, "payment_mode")
+    assert rates.to_dict() == {"AutoPay": 15.9, "Cash": 37.9, "UPI": 23.8}
+
+
+def test_clean_customers_does_not_change_input():
+    raw = prep.load_raw("data/customers.csv")
+    before = raw.copy()
+    prep.clean_customers(raw)
+    pd.testing.assert_frame_equal(raw, before)
+
+
+def test_prep_main_prints_summary(capsys):
+    assert prep.main() == 0
+    out = capsys.readouterr().out
+    assert "Raw rows: 621" in out
+    assert "Clean rows: 600" in out
+
+
+def test_split_data_sizes(customers):
+    X_train, X_test, y_train, y_test = train.split_data(customers)
+    assert len(X_train) == 450
+    assert len(X_test) == 150
+    assert y_test.sum() == 40
+
+
+def test_group_report_small_example():
+    report = train.group_report(
+        [1, 0, 0, 1, 1], [1, 1, 0, 0, 1], ["B", "A", "A", "B", "B"])
+    assert report.loc["A", "customers"] == 2
+    assert report.loc["A", "predicted_churn_pct"] == 50.0
+    assert report.loc["B", "recall"] == 0.667
+
+
+def test_ticket_model_accuracy():
+    df = pd.read_csv("data/tickets.csv")
+    model, metrics, X_test, y_test = tickets.train_and_evaluate(df)
+    assert len(X_test) == 60
+    assert metrics["accuracy"] == 0.967
+
+
+def test_tickets_main_without_text_returns_1(capsys):
+    assert tickets.main([]) == 1
+    assert "Usage" in capsys.readouterr().err
